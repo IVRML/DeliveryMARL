@@ -360,7 +360,7 @@
       <span style="font-size:0.86rem;"><sup>1</sup>School of Computer and Information, Anhui Normal University</span>
     </div>
     <div class="abstract">
-      <strong>Abstract Summary:</strong> We formulate joint order dispatching and intersection-level routing as a cooperative Multi-Agent Markov Decision Process (MAMDP) solved via QMIX under Centralized Training with Decentralized Execution (CTDE). Using cleaned Meituan waybill logs projected onto a 50&times;50 signalized road grid, parameter-shared GRU agents select from 5 discrete actions subject to a hard feasibility mask, while a state-conditioned monotonic mixing network factorizes team returns during training. On 200 held-out test scenarios (IDs 800–999), QMIX achieves a <strong>76.53% macro on-time rate</strong> and <strong>96.80% completion rate</strong> at <strong>2.59 ms</strong> mean step latency.
+      <strong>Abstract Summary:</strong> We formulate joint order dispatching and intersection-level routing as a cooperative Multi-Agent Markov Decision Process (MAMDP) solved via QMIX under Centralized Training with Decentralized Execution (CTDE). Using cleaned Meituan waybill logs projected onto a 50&times;50 signalized road grid, parameter-shared GRU agents select from 5 discrete actions subject to a hard feasibility mask, while a state-conditioned monotonic mixing network factorizes team returns during training. On held-out test scenarios , QMIX achieves a <strong>76.53% macro on-time rate</strong> and <strong>96.80% completion rate</strong> at <strong>2.59 ms</strong> mean step latency.
     </div>
   </header>
 
@@ -418,7 +418,7 @@
 
   <!-- MAIN BENCHMARK GIF -->
   <section id="main-results">
-    <h2>Main Benchmark Comparison  <span class="setting-pill">Setting: C=5, T<sub>sig</sub>=30 &middot; Scenarios</span></h2>
+    <h2>Main Benchmark Comparison <span class="setting-pill">Setting: C=5, T<sub>sig</sub>=30 &middot; Scenarios</span></h2>
     <div class="gif-box">
       <img src="assets/gif_main_benchmark.gif" alt="Animated Main Benchmark Comparison GIF" />
       <div class="caption">
@@ -433,7 +433,7 @@
     <div class="gif-box">
       <img src="assets/gif_ablation_sensitivity.gif" alt="Animated Ablation and Sensitivity Analysis GIF" />
       <div class="caption">
-        <strong>Figure 2 (Animated):</strong> <em>Left:</em> Removing feasibility masking collapses completion from 66.81% to 4.19%; removing ready-time features collapses completion to 0.25%; removing monotonic mixing (IQL) reduces Macro OT by 4.67 pp (75.72% vs. 80.39%). <em>Right:</em> Sensitivity across courier capacity C &isin; {1..5} and signal cycle T<sub>sig</sub> &isin; {3, 5, 7, 10, 14} (shaded band: Macro OT stays within 79.33%–80.39%).
+        <strong>Figure 2:</strong> <em>Left:</em> Removing feasibility masking collapses completion from 66.81% to 4.19%; removing ready-time features collapses completion to 0.25%; removing monotonic mixing (IQL) reduces Macro OT by 4.67 pp (75.72% vs. 80.39%). <em>Right:</em> Sensitivity across courier capacity C &isin; {1..5} and signal cycle T<sub>sig</sub> &isin; {3, 5, 7, 10, 14} (shaded band: Macro OT stays within 79.33%–80.39%).
       </div>
     </div>
   </section>
@@ -451,7 +451,7 @@
 
   <!-- CASE STUDY SCENARIO 800 -->
   <section id="case-study">
-    <h2>Behavioral Case Study: Scenario #800 <span class="setting-pill">50&times;50 Grid &middot; 15 Orders &middot; K=5 Couriers</span></h2>
+    <h2>Behavioral Case Study: Scenario <span class="setting-pill">50&times;50 Grid &middot; 15 Orders &middot; K=5 Couriers</span></h2>
     <div class="two-col">
       <div class="gif-box">
         <img src="assets/gif_scenario800_dispatch.gif" alt="Animated Scenario 800 Zone Partitioning Illustration GIF" />
