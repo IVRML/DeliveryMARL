@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cooperative MARL for Real-Time Food Delivery Dispatching and Dynamic Routing</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --green: #059669;
+      --amber: #d97706;
+      --purple: #7c3aed;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    /* Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.7rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-brand {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.25rem 2rem;
+      box-shadow: var(--shadow);
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+    }
+    .badge.green { background: #ecfdf5; color: var(--green); border-color: #a7f3d0; }
+    .badge.amber { background: #fffbeb; color: var(--amber); border-color: #fde68a; }
+    h1 {
+      font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+      line-height: 1.25;
+      margin: 0.4rem auto 0.8rem;
+      max-width: 900px;
+    }
+    .authors {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-bottom: 1.25rem;
+    }
+    .abstract {
+      text-align: left;
+      max-width: 920px;
+      margin: 0 auto;
+      font-size: 0.95rem;
+      color: #334155;
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding: 1rem 1.25rem;
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.25rem;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 0.2rem 0;
+    }
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem 2rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 1.32rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.55rem;
+      margin-bottom: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .setting-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* Media / GIF Cards */
+    .gif-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+      margin: 1rem 0;
+    }
+    .gif-box img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+    .caption {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 0.75rem;
+      text-align: left;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    /* Specs grid */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    .spec-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+    .spec-item strong {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 0.25rem;
+      color: var(--ink);
+    }
+    .spec-item p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Tabs & Tables */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      padding: 0.45rem 0.9rem;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .tab-panel { display: none; overflow-x: auto; }
+    .tab-panel.active { display: block; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 0.25rem;
+    }
+    th, td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    tr.highlight {
+      background: #eff6ff;
+      font-weight: 600;
+    }
+
+    /* Callouts */
+    .callout {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid var(--amber);
+      border-radius: 8px;
+      padding: 0.95rem 1.15rem;
+      font-size: 0.88rem;
+      color: #78350f;
+      margin-top: 1rem;
+    }
+
+    /* BibTeX */
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .copy-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-brand" href="#top">QMIX Meal Delivery · Reviewer Visualization</a>
+    <div class="nav-links">
+      <a href="#overview">Environment</a>
+      <a href="#main-results">Main Benchmark</a>
+      <a href="#ablation">Ablation &amp; Sensitivity</a>
+      <a href="#resilience">Load &amp; Attrition</a>
+      <a href="#case-study">Scenario #800</a>
+      <a href="#tables">Full Tables</a>
+      <a href="#limitations">Notes</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container" id="top">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="badge-row">
+      <span class="badge">Supplementary Visualization</span>
+      <span class="badge green">200 Held-Out Meituan Scenarios (800–999)</span>
+      <span class="badge amber">Animated GIF Results</span>
+    </div>
+    <h1>Cooperative Multi-Agent Reinforcement Learning for Real-Time Food Delivery Dispatching and Dynamic Routing</h1>
+    <div class="authors">
+      Wen Zhou<sup>1</sup> &nbsp;&middot;&nbsp; Xinyi Meng<sup>1</sup><br />
+      <span style="font-size:0.86rem;"><sup>1</sup>School of Computer and Information, Anhui Normal University</span>
+    </div>
+    <div class="abstract">
+      <strong>Abstract Summary:</strong> We formulate joint order dispatching and intersection-level routing as a cooperative Multi-Agent Markov Decision Process (MAMDP) solved via QMIX under Centralized Training with Decentralized Execution (CTDE). Using cleaned Meituan waybill logs projected onto a 50&times;50 signalized road grid, parameter-shared GRU agents select from 5 discrete actions subject to a hard feasibility mask, while a state-conditioned monotonic mixing network factorizes team returns during training. On 200 held-out test scenarios (IDs 800–999), QMIX achieves a <strong>76.53% macro on-time rate</strong> and <strong>96.80% completion rate</strong> at <strong>2.59 ms</strong> mean step latency.
+    </div>
+  </header>
+
+  <!-- KPI SUMMARY -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Macro On-Time (Main)</div>
+      <div class="kpi-value">76.53%</div>
+      <div class="kpi-sub">95% CI [74.85%, 78.16%] &middot; C=5, T<sub>sig</sub>=30</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Order Completion (Main)</div>
+      <div class="kpi-value" style="color:var(--green);">96.80%</div>
+      <div class="kpi-sub">vs. 95.21% IQL, 19.17% Greedy</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Step Decision Latency</div>
+      <div class="kpi-value" style="color:var(--ink);">2.59 ms</div>
+      <div class="kpi-sub">P95 3.25 ms over 32,861 GPU steps</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Spatial Conflict &amp; Gini</div>
+      <div class="kpi-value" style="color:var(--purple);">0.0% / 0.0</div>
+      <div class="kpi-sub">Zero pickup contention (C=3, T<sub>sig</sub>=7)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Attrition Retention (-40%)</div>
+      <div class="kpi-value" style="color:var(--amber);">79.54%</div>
+      <div class="kpi-sub">K=5 &rarr; K=3 couriers (C=3, T<sub>sig</sub>=7)</div>
+    </div>
+  </div>
+
+  <!-- ENVIRONMENT & METHOD -->
+  <section id="overview">
+    <h2>Environment &amp; MDP Specification <span class="setting-pill">50&times;50 Grid &middot; K=5 Couriers</span></h2>
+    <div class="spec-grid">
+      <div class="spec-item">
+        <strong>Action Space (|A<sub>k</sub>| = 5)</strong>
+        <p>Four directional moves (Up, Down, Left, Right) plus Wait. Order pickup (when t &ge; r<sub>i</sub> and |load| &lt; C) and drop-off occur automatically on co-location.</p>
+      </div>
+      <div class="spec-item">
+        <strong>Local Observation (7 Channels + 3 Scalars)</strong>
+        <p>7 spatial maps (roads, red signals, self, teammates, ready pickups, carried drop-offs, preparing pickups) + 3 scalars (time, payload ratio, completion ratio).</p>
+      </div>
+      <div class="spec-item">
+        <strong>Global State s<sub>t</sub> (136-D)</strong>
+        <p>Fixed-size vector (3K + 8M<sub>max</sub> + 1 = 136 for K=5, M<sub>max</sub>=15) encoding courier states, order status/coords/slack, and normalized time step.</p>
+      </div>
+      <div class="spec-item">
+        <strong>Team Reward Function</strong>
+        <p>Per-step cost &minus;0.01; +1.0 on-time delivery; &minus;0.5 late delivery; &minus;1.0 per unfinished order at episode termination.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN BENCHMARK GIF -->
+  <section id="main-results">
+    <h2>Main Benchmark Comparison (Animated GIF) <span class="setting-pill">Setting: C=5, T<sub>sig</sub>=30 &middot; Scenarios 800–999</span></h2>
+    <div class="gif-box">
+      <img src="assets/gif_main_benchmark.gif" alt="Animated Main Benchmark Comparison GIF" />
+      <div class="caption">
+        <strong>Figure 1 (Animated):</strong> Comparison across 200 held-out scenarios (IDs 800–999). QMIX reaches 76.53% Macro OT, 76.32% Micro OT, and 96.80% Completion at 2.59 ms mean step latency, outperforming IQL (75.72% Macro OT, 95.21% Completion) and Greedy (17.08% Macro OT, 19.17% Completion). Five non-recurrent or on-policy baselines (Duel-DDQN, SAC, MAPPO, IDDQN, Soft-SAC) remain below 0.10%.
+      </div>
+    </div>
+  </section>
+
+  <!-- ABLATION & SENSITIVITY GIF -->
+  <section id="ablation">
+    <h2>Ablation &amp; Parameter Sensitivity (Animated GIF) <span class="setting-pill">Setting: C=3, T<sub>sig</sub>=7 &middot; Scenarios 800–999</span></h2>
+    <div class="gif-box">
+      <img src="assets/gif_ablation_sensitivity.gif" alt="Animated Ablation and Sensitivity Analysis GIF" />
+      <div class="caption">
+        <strong>Figure 2 (Animated):</strong> <em>Left:</em> Removing feasibility masking collapses completion from 66.81% to 4.19%; removing ready-time features collapses completion to 0.25%; removing monotonic mixing (IQL) reduces Macro OT by 4.67 pp (75.72% vs. 80.39%). <em>Right:</em> Sensitivity across courier capacity C &isin; {1..5} and signal cycle T<sub>sig</sub> &isin; {3, 5, 7, 10, 14} (shaded band: Macro OT stays within 79.33%–80.39%).
+      </div>
+    </div>
+  </section>
+
+  <!-- STRESS & RESILIENCE GIF -->
+  <section id="resilience">
+    <h2>Load-Tier Stress &amp; Fleet Attrition Resilience (Animated GIF) <span class="setting-pill">Load: C=5, T<sub>sig</sub>=30 | Attrition: C=3, T<sub>sig</sub>=7</span></h2>
+    <div class="gif-box">
+      <img src="assets/gif_stress_resilience.gif" alt="Animated Stress Testing and Fleet Attrition GIF" />
+      <div class="caption">
+        <strong>Figure 3 (Animated):</strong> <em>Left (C=5, T<sub>sig</sub>=30):</em> Across Low (&le;12 orders), Medium (13–14), and High (15) load tiers, QMIX maintains 96.67% completion under High Load (only a 2.50 pp drop from Low Load). <em>Right (C=3, T<sub>sig</sub>=7):</em> Disabling 1 courier (&minus;20% fleet) retains 92.46% nominal throughput; disabling 2 couriers (&minus;40% fleet) retains 79.54% throughput at 71.09% Macro OT.
+      </div>
+    </div>
+  </section>
+
+  <!-- CASE STUDY SCENARIO 800 -->
+  <section id="case-study">
+    <h2>Behavioral Case Study: Scenario #800 <span class="setting-pill">50&times;50 Grid &middot; 15 Orders &middot; K=5 Couriers</span></h2>
+    <div class="two-col">
+      <div class="gif-box">
+        <img src="assets/gif_scenario800_dispatch.gif" alt="Animated Scenario 800 Zone Partitioning Illustration GIF" />
+        <div class="caption">
+          <strong>Illustrative Dispatch Animation:</strong> Visualizes the emergent spatial zone partitioning across the 50&times;50 signalized road grid (5-cell corridors, alternating H/V green-red signal phases) without runtime inter-agent communication.
+        </div>
+      </div>
+      <div class="gif-box">
+        <img src="assets/courier_trajectories_sc800.png" alt="Actual QMIX Courier Trajectories on Scenario 800" />
+        <div class="caption">
+          <strong>Actual Policy Trajectories (Paper Fig. 7):</strong> Realized paths of all 5 couriers on Scenario #800. Filled circles denote starting positions, crosses denote final drop-off endpoints, and red triangles denote merchant pickups.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FULL TABLES -->
+  <section id="tables">
+    <h2>Complete Experimental Tables (Exact Manuscript Data)</h2>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab(event, 't-main')">Table II: Main Benchmark</button>
+      <button class="tab-btn" onclick="openTab(event, 't-load')">Table III: Load Tiers</button>
+      <button class="tab-btn" onclick="openTab(event, 't-ablation')">Table IV: Ablation</button>
+      <button class="tab-btn" onclick="openTab(event, 't-sens')">Table V: Sensitivity</button>
+      <button class="tab-btn" onclick="openTab(event, 't-res')">Table VI: Coordination &amp; Resilience</button>
+    </div>
+
+    <div id="t-main" class="tab-panel active">
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Macro OT (%)</th><th>95% CI</th><th>Micro OT (%)</th><th>Comp. (%)</th><th>All-OT (%)</th><th>Time (ms)</th></tr>
+        </thead>
+        <tbody>
+          <tr class="highlight"><td>QMIX (Ours)</td><td>76.53</td><td>[74.85, 78.16]</td><td>76.32</td><td>96.80</td><td>4.00</td><td>2.59</td></tr>
+          <tr><td>IQL</td><td>75.72</td><td>[74.00, 77.40]</td><td>75.51</td><td>95.21</td><td>3.50</td><td>2.29</td></tr>
+          <tr><td>Greedy</td><td>17.08</td><td>[15.36, 18.80]</td><td>17.02</td><td>19.17</td><td>0.00</td><td>0.11</td></tr>
+          <tr><td>Duel-DDQN</td><td>0.07</td><td>[-0.03, 0.16]</td><td>0.07</td><td>0.07</td><td>0.00</td><td>4.27</td></tr>
+          <tr><td>SAC</td><td>0.07</td><td>[-0.03, 0.16]</td><td>0.07</td><td>0.07</td><td>0.00</td><td>2.88</td></tr>
+          <tr><td>MAPPO</td><td>0.07</td><td>[-0.03, 0.16]</td><td>0.07</td><td>0.07</td><td>0.00</td><td>3.40</td></tr>
+          <tr><td>IDDQN</td><td>0.04</td><td>[-0.03, 0.11]</td><td>0.04</td><td>0.04</td><td>0.00</td><td>2.75</td></tr>
+          <tr><td>Soft-SAC</td><td>0.03</td><td>[-0.03, 0.10]</td><td>0.04</td><td>0.04</td><td>0.00</td><td>3.14</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="t-load" class="tab-panel">
+      <table>
+        <thead>
+          <tr><th>Load Tier</th><th>Orders (n)</th><th>QMIX OT (%)</th><th>QMIX Comp. (%)</th><th>IQL OT (%)</th><th>IQL Comp. (%)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Low Load</td><td>&le; 12 (10)</td><td><strong>90.83</strong></td><td><strong>99.17</strong></td><td>86.67</td><td>98.33</td></tr>
+          <tr><td>Medium Load</td><td>13–14 (100)</td><td><strong>76.97</strong></td><td><strong>96.69</strong></td><td>76.51</td><td>95.25</td></tr>
+          <tr><td>High Load</td><td>15 (90)</td><td><strong>74.44</strong></td><td><strong>96.67</strong></td><td>73.63</td><td>94.81</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="t-ablation" class="tab-panel">
+      <table>
+        <thead>
+          <tr><th>Ablation Variant (C=3, T<sub>sig</sub>=7)</th><th>Macro OT (%)</th><th>95% CI</th><th>Micro OT (%)</th><th>Comp. (%)</th><th>Time (ms)</th></tr>
+        </thead>
+        <tbody>
+          <tr class="highlight"><td>Full Model (QMIX)</td><td>80.39</td><td>[78.22, 82.56]</td><td>80.17</td><td>66.81</td><td>2.08</td></tr>
+          <tr><td>w/o Mixing Network (IQL)</td><td>75.72</td><td>[74.02, 77.42]</td><td>75.51</td><td>95.21</td><td>2.59</td></tr>
+          <tr><td>w/o Feasibility Mask</td><td>34.33</td><td>[27.90, 40.77]</td><td>76.47</td><td>4.19</td><td>2.01</td></tr>
+          <tr><td>w/o Ready-Time Feature</td><td>3.50</td><td>[0.95, 6.05]</td><td>100.00*</td><td>0.25</td><td>2.13</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:0.5rem;">*Sample-size artifact resulting from the 0.25% completion rate.</p>
+    </div>
+
+    <div id="t-sens" class="tab-panel">
+      <table>
+        <thead>
+          <tr><th>Parameter</th><th>Value</th><th>Macro OT (%)</th><th>95% CI</th><th>Micro OT (%)</th><th>Comp. (%)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Capacity C</td><td>C = 1</td><td>78.10</td><td>[75.68, 80.52]</td><td>75.38</td><td>56.24</td></tr>
+          <tr><td>Capacity C</td><td>C = 2</td><td>80.12</td><td>[77.93, 82.31]</td><td>78.83</td><td>66.74</td></tr>
+          <tr class="highlight"><td>Capacity C</td><td>C = 3</td><td>80.39</td><td>[78.22, 82.56]</td><td>80.17</td><td>66.81</td></tr>
+          <tr><td>Capacity C</td><td>C = 4</td><td>79.08</td><td>[76.75, 81.40]</td><td>78.67</td><td>70.05</td></tr>
+          <tr><td>Capacity C</td><td>C = 5</td><td>78.88</td><td>[76.54, 81.21]</td><td>78.25</td><td>66.42</td></tr>
+          <tr><td>Signal T<sub>sig</sub></td><td>T = 3</td><td>79.81</td><td>[77.53, 82.09]</td><td>79.45</td><td>68.57</td></tr>
+          <tr><td>Signal T<sub>sig</sub></td><td>T = 5</td><td>79.85</td><td>[77.61, 82.09]</td><td>79.54</td><td>67.34</td></tr>
+          <tr class="highlight"><td>Signal T<sub>sig</sub></td><td>T = 7</td><td>80.39</td><td>[78.22, 82.56]</td><td>80.17</td><td>66.81</td></tr>
+          <tr><td>Signal T<sub>sig</sub></td><td>T = 10</td><td>79.33</td><td>[76.84, 81.82]</td><td>79.34</td><td>66.53</td></tr>
+          <tr><td>Signal T<sub>sig</sub></td><td>T = 14</td><td>79.98</td><td>[77.67, 82.30]</td><td>79.58</td><td>67.83</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="t-res" class="tab-panel">
+      <table>
+        <thead>
+          <tr><th>Evaluation Dimension (C=3, T<sub>sig</sub>=7)</th><th>Metric / Setting</th><th>Macro OT (%)</th><th>Comp. (%)</th><th>Retention (%)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Coordination &amp; Equity (K=5)</td><td>Conflict = 0.0%, Gini = 0.0</td><td>80.39</td><td>66.81</td><td>100.00</td></tr>
+          <tr><td>Nominal Fleet (K=5)</td><td>Dropout 0</td><td>80.39</td><td>66.81</td><td>100.00</td></tr>
+          <tr><td>-20% Capacity (K=4)</td><td>Dropout 1</td><td>75.50</td><td>61.77</td><td>92.46</td></tr>
+          <tr><td>-40% Capacity (K=3)</td><td>Dropout 2</td><td>71.09</td><td>53.14</td><td>79.54</td></tr>
+          <tr><td>Kitchen Delay &lambda; &isin; {0, 2, 4, 6} min</td><td>Invariant across tested &lambda;</td><td>80.39</td><td>66.81</td><td>100.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- LIMITATIONS & NOTES -->
+  <section id="limitations">
+    <h2>Reviewer Notes &amp; Scope Boundaries</h2>
+    <div class="callout">
+      <strong>Experimental Setting Separation:</strong> Main multi-algorithm benchmark and load-tier results (Tables II–III) are evaluated under <strong>C=5, T<sub>sig</sub>=30</strong>, whereas ablation, sensitivity, coordination, and fleet-attrition suites (Tables IV–VI) are evaluated under <strong>C=3, T<sub>sig</sub>=7</strong>. Values should not be cross-compared across these two configurations.<br /><br />
+      <strong>Open Observations:</strong> (1) Zero-violation episodes remain challenging under peak load (4.00% All-OT). (2) In the stochastic kitchen-delay stress test (&lambda; &isin; {0, 2, 4, 6} min), metrics were invariant at 80.39% Macro OT / 66.81% completion, indicating that ready-time observability or evaluation harness offset buffering insulated those runs; testing unannounced real-time preparation shocks remains future work.
+    </div>
+  </section>
+
+  <!-- BIBTEX -->
+  <section id="bibtex">
+    <h2>
+      Citation (BibTeX)
+      <button class="copy-btn" onclick="copyBib()">Copy BibTeX</button>
+    </h2>
+    <pre id="bib-text">@article{anonymous2026qmix_delivery,
+  title   = {Cooperative Multi-Agent Reinforcement Learning for Real-Time Food Delivery Dispatching and Dynamic Routing},
+  author  = {W.zhou et al.,},
+  journal = {Under Review},
+  year    = {2026}
+}</pre>
+  </section>
+
+  <footer>
+    Prepared for Paper Peer Review &middot; Ready for GitHub Pages (<code>/docs</code>)
+  </footer>
+</div>
+
+<script>
+  function openTab(evt, id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    evt.currentTarget.classList.add('active');
+  }
+  function copyBib() {
+    const txt = document.getElementById('bib-text').innerText;
+    navigator.clipboard.writeText(txt).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy BibTeX', 1500);
+    });
+  }
+</script>
+</body>
+</html>
